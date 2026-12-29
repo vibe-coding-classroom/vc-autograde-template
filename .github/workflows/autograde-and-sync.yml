@@ -3,16 +3,25 @@ name: Classroom Grade + Sync
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - '.github/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gate
+        run: echo "Autograde gate - grading runs only on [autograde] push, VC_AUTOGRADE_ON_PUSH=true, or manual dispatch."
+
   grade_and_sync:
+    needs: gate
     if: >-
-      github.event_name == workflow_dispatch ||
-      vars.VC_AUTOGRADE_ON_PUSH == true ||
+      github.event_name == 'workflow_dispatch' ||
+      vars.VC_AUTOGRADE_ON_PUSH == 'true' ||
       contains(github.event.head_commit.message, '[autograde]')
     runs-on: ubuntu-latest
     steps:
